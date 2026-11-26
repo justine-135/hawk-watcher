@@ -1,1 +1,22 @@
-[]
+[
+  {
+    "event": "observation",
+    "block_version": 1,
+    "item": "iphone_access",
+    "value": "confirmed",
+    "quote": "iPhone confirmed",
+    "author_id": "u-mgr",
+    "message_id": "m-prev",
+    "checked_at": "2026-11-14T09:00:00Z"
+  },
+  {
+    "event": "observation",
+    "block_version": 1,
+    "message_id": "m-android",
+    "item": "android_access",
+    "value": "confirmed",
+    "quote": "Android confirmed",
+    "author_id": "u-mgr",
+    "checked_at": "2026-11-26T07:32:10.450803Z"
+  }
+]

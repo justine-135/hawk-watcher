@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="refresh" content="3">
+<title>Hawk — Status Screen</title>
+<style>
+body { font-family: sans-serif; margin: 2rem; background: #f5f5f5; }
+h2 { border-bottom: 2px solid #333; padding-bottom: .25rem; }
+.card { background: white; border-radius: 6px; padding: 1rem; margin: .75rem 0; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.card-stopped { opacity: .7; }
+.card-in_review { border-left: 4px solid #f0a500; }
+.card-header { font-weight: bold; font-size: 1.1rem; margin-bottom: .5rem; }
+.goal { color: #555; margin-bottom: .5rem; }
+.item { margin: .2rem 0; }
+.item-label { font-weight: bold; }
+.badge { padding: .15rem .4rem; border-radius: 3px; font-size: .8rem; margin-left: .5rem; }
+.badge-live { background: #d4edda; color: #155724; }
+.badge-stopped { background: #d1ecf1; color: #0c5460; }
+.badge-in_review { background: #fff3cd; color: #856404; }
+.blocked { color: #c00; font-weight: bold; margin: .3rem 0; }
+blockquote { border-left: 3px solid #ccc; margin: .5rem 0; padding-left: .75rem; color: #444; font-style: italic; }
+.last-checked { font-size: .85rem; color: #888; margin-top: .5rem; }
+</style>
+</head>
+<body>
+<h1>Hawk — Mobile App Test Access</h1>
+<section>
+<h2>Needs Attention</h2>
+<div class="card card-in_review">
+  <div class="card-header">H-001 v2 <span class="badge badge-in_review">awaiting approval</span></div>
+  <div class="goal">Tell me when I can test both mobile apps</div>
+  <div class="item"><span class="item-label">iPhone access:</span> <span class="item-val">unknown</span></div>
+<div class="item"><span class="item-label">Android access:</span> <span class="item-val">unknown</span></div>
+
+  
+  
+  <div class="last-checked">Last checked: never</div>
+</div>
+
+</section>
+<section>
+<h2>Watching</h2>
+<div class="card card-live">
+  <div class="card-header">H-001 v1 <span class="badge badge-live">live</span></div>
+  <div class="goal">Tell me when I can test both mobile apps</div>
+  <div class="item"><span class="item-label">iPhone access:</span> <span class="item-val">unknown</span></div>
+<div class="item"><span class="item-label">Android access:</span> <span class="item-val">unknown</span></div>
+
+  
+  
+  <div class="last-checked">Last checked: never</div>
+</div>
+
+</section>
+<section>
+<h2>Stopped</h2>
+<p>None</p>
+</section>
+
+</body>
+</html>
