@@ -3,6 +3,8 @@
 from datetime import datetime, timezone
 from pathlib import Path
 
+from block import current_item_states
+
 _OUTPUT_DIR = Path(__file__).parent / "output"
 
 
@@ -16,18 +18,6 @@ def _is_overdue(last_checked: str | None, check_interval_minutes: int) -> bool:
         return elapsed > check_interval_minutes
     except Exception:
         return False
-
-
-def _item_state(history: list[dict], block_version: int) -> dict[str, str]:
-    state: dict[str, str] = {}
-    for obs in history:
-        if obs.get("block_version") != block_version:
-            continue
-        item = obs.get("item")
-        value = obs.get("value")
-        if item and value:
-            state[item] = value
-    return state
 
 
 def _last_obs(history: list[dict], block_version: int) -> dict | None:
@@ -53,7 +43,7 @@ def _card(block: dict, history: list[dict]) -> str:
     ts_style = ' style="color:red;font-weight:bold"' if overdue else ""
     ts_label = last_checked or "never"
 
-    item_states = _item_state(history, version)
+    item_states = current_item_states(history, version)
     items_html = ""
     for item_key, item_def in block.get("items", {}).items():
         label = item_def.get("label", item_key)
@@ -66,14 +56,17 @@ def _card(block: dict, history: list[dict]) -> str:
         quote = last.get("quote", "")
         author = last.get("author_id", "")
         link = last.get("link", "")
-        proof_html = f'<blockquote>"{quote}" — {author}</blockquote>\n'
+        proof_html = f'<blockquote>"{quote}" &mdash; {author}</blockquote>\n'
         if link:
             proof_html += f'<a href="{link}">proof link</a>\n'
 
-    blocked_sources = [obs.get("source") for obs in history if obs.get("event") == "blocked" and obs.get("block_version") == version]
+    blocked_sources = [
+        obs["source"] for obs in history
+        if obs.get("event") == "blocked" and obs.get("block_version") == version and obs.get("source")
+    ]
     blocked_html = ""
     if blocked_sources:
-        blocked_html = f'<div class="blocked">BLOCKED: {", ".join(set(s for s in blocked_sources if s))}</div>\n'
+        blocked_html = f'<div class="blocked">BLOCKED: {", ".join(set(blocked_sources))}</div>\n'
 
     status_badge = f'<span class="badge badge-{status}">{status}</span>'
     if status == "in_review":
@@ -98,7 +91,7 @@ def render_screen(blocks_with_history: list[tuple[dict, list[dict]]]) -> str:
     for block, history in blocks_with_history:
         status = block.get("status", "unknown")
         version = block.get("version", 1)
-        item_states = _item_state(history, version)
+        item_states = current_item_states(history, version)
         blocked = any(o.get("event") == "blocked" and o.get("block_version") == version for o in history)
         claimed = any(v == "claimed_done" for v in item_states.values())
 
@@ -126,7 +119,7 @@ def render_screen(blocks_with_history: list[tuple[dict, list[dict]]]) -> str:
 <head>
 <meta charset="utf-8">
 <meta http-equiv="refresh" content="3">
-<title>Hawk — Status Screen</title>
+<title>Hawk &mdash; Status Screen</title>
 <style>
 body {{ font-family: sans-serif; margin: 2rem; background: #f5f5f5; }}
 h2 {{ border-bottom: 2px solid #333; padding-bottom: .25rem; }}
@@ -147,7 +140,7 @@ blockquote {{ border-left: 3px solid #ccc; margin: .5rem 0; padding-left: .75rem
 </style>
 </head>
 <body>
-<h1>Hawk — Mobile App Test Access</h1>
+<h1>Hawk &mdash; Mobile App Test Access</h1>
 {body}
 </body>
 </html>

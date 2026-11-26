@@ -1,4 +1,4 @@
-"""Block dataclass, lint check, and done_when evaluator."""
+"""Block dataclass, lint check, done_when evaluator, and shared history helpers."""
 
 from dataclasses import dataclass, field
 from typing import Any
@@ -43,3 +43,12 @@ def evaluate_done_when(done_when: dict, item_states: dict[str, str]) -> bool:
     if op == "OR":
         return any(results)
     return False
+
+
+def current_item_states(history: list[dict], block_version: int) -> dict[str, str]:
+    """Fold history into {item: latest_value} for the given block version."""
+    state: dict[str, str] = {}
+    for obs in history:
+        if obs.get("block_version") == block_version and obs.get("item"):
+            state[obs["item"]] = obs["value"]
+    return state

@@ -152,6 +152,10 @@ def main():
     r_android = process_message(block_v1, history_final, msg_map["m-010"], classify_fn=classify_message)
     history_final = r_android["new_history"]
     print(f"  m-010 (manager confirms Android): value={r_android['observations'][0]['value'] if r_android['observations'] else 'none'}")
+
+    # block_stopped is returned in the result — no mutation of block_v1 needed
+    if r_android.get("block_stopped"):
+        block_v1 = {**block_v1, "status": "stopped"}
     print(f"  Block status: {block_v1['status']}")
 
     _refresh([(block_v1, history_final), (block_v2, history_v2)])

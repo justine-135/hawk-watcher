@@ -87,7 +87,7 @@ def test_claimed_done_stored_as_claimed_not_done():
     block = {**BLOCK, "status": "live"}
     result = process_message(block, [], msg, classify_fn=classify_claimed)
     assert result["observations"][0]["value"] == "claimed_done"
-    assert block.get("status") != "stopped"
+    assert result.get("block_stopped") is False
 
 
 def test_blocked_source_recorded():
@@ -119,5 +119,6 @@ def test_done_condition_triggers_stopped():
     msg = {**MESSAGE, "text": "Android confirmed", "id": "m-android"}
     block = {**BLOCK, "status": "live"}
     result = process_message(block, history, msg, classify_fn=classify_android)
-    assert block["status"] == "stopped"
+    assert result["block_stopped"] is True
+    assert block["status"] == "live"  # block is NOT mutated
     assert any(a.get("type") == "done" for a in result["alerts"])
