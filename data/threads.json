@@ -1,0 +1,5 @@
+[
+  {"id": "t-builds",  "name": "builds",  "access": "readable"},
+  {"id": "t-general", "name": "general", "access": "readable"},
+  {"id": "t-private", "name": "private", "access": "denied"}
+]

@@ -1,0 +1,79 @@
+[
+  {
+    "id": "m-001",
+    "thread_id": "t-builds",
+    "author_id": "u-dev",
+    "timestamp": "2026-11-10T09:00:00Z",
+    "text": "iPhone build submitted for review in the pipeline. Waiting on approval."
+  },
+  {
+    "id": "m-002",
+    "thread_id": "t-builds",
+    "author_id": "u-dev",
+    "timestamp": "2026-11-10T10:00:00Z",
+    "text": "Android build is in review. Should be out soon."
+  },
+  {
+    "id": "m-003",
+    "thread_id": "t-general",
+    "author_id": "u-lead",
+    "timestamp": "2026-11-11T09:00:00Z",
+    "text": "iPhone TestFlight link is live: https://testflight.apple.com/join/abc123 — note you'll need to log in to access it."
+  },
+  {
+    "id": "m-004",
+    "thread_id": "t-general",
+    "author_id": "u-lead",
+    "timestamp": "2026-11-11T10:30:00Z",
+    "text": "Updated iPhone link — no login required now: https://testflight.apple.com/join/abc123open"
+  },
+  {
+    "id": "m-005",
+    "thread_id": "t-builds",
+    "author_id": "u-dev",
+    "timestamp": "2026-11-12T08:00:00Z",
+    "text": "Both apps are done and ready. iOS and Android are good to go!"
+  },
+  {
+    "id": "m-006",
+    "thread_id": "t-general",
+    "author_id": "u-lead",
+    "timestamp": "2026-11-12T09:00:00Z",
+    "text": "Hey Dana, you should mark yourself as confirmed on both apps now."
+  },
+  {
+    "id": "m-007",
+    "thread_id": "t-general",
+    "author_id": "u-dev",
+    "timestamp": "2026-11-12T10:00:00Z",
+    "text": "iPhone access is confirmed for Dana — she can test it now."
+  },
+  {
+    "id": "m-008",
+    "thread_id": "t-general",
+    "author_id": "u-lead",
+    "timestamp": "2026-11-13T09:00:00Z",
+    "text": "iPhone access is all set for Dana. She is confirmed."
+  },
+  {
+    "id": "m-009",
+    "thread_id": "t-general",
+    "author_id": "u-mgr",
+    "timestamp": "2026-11-14T10:00:00Z",
+    "text": "I am in on iPhone — just tested it and it works great!"
+  },
+  {
+    "id": "m-010",
+    "thread_id": "t-general",
+    "author_id": "u-mgr",
+    "timestamp": "2026-11-15T11:00:00Z",
+    "text": "Android is also confirmed — I can access and test the Android app now."
+  },
+  {
+    "id": "m-011",
+    "thread_id": "t-builds",
+    "author_id": "u-dev",
+    "timestamp": "2026-11-13T14:00:00Z",
+    "text": "Just a heads up — CI passed. No changes to access status."
+  }
+]

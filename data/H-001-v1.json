@@ -1,0 +1,31 @@
+{
+  "id": "H-001",
+  "version": 1,
+  "status": "live",
+  "goal": "Tell me when I can test both of our mobile apps",
+  "sources": ["t-builds", "t-general"],
+  "items": {
+    "iphone_access": {
+      "label": "iPhone access",
+      "allowed_values": ["unknown", "submitted", "link_only", "confirmed", "claimed_done", "unclear"]
+    },
+    "android_access": {
+      "label": "Android access",
+      "allowed_values": ["unknown", "submitted", "link_only", "confirmed", "claimed_done", "unclear"]
+    }
+  },
+  "not_counted": ["submitted for review", "submitted", "in review", "pending review"],
+  "done_when": {
+    "operator": "AND",
+    "conditions": [
+      {"item": "iphone_access", "value": "confirmed"},
+      {"item": "android_access", "value": "confirmed"}
+    ]
+  },
+  "people_who_count": ["u-mgr", "u-lead", "u-dev"],
+  "visible_to": ["u-mgr"],
+  "expires_on": "2027-01-01",
+  "approved_by": "Dana Reyes",
+  "approved_at": "2026-11-01T09:00:00Z",
+  "check_interval_minutes": 60
+}
