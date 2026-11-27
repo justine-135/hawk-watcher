@@ -2,15 +2,26 @@
 
 ## Quick Start
 
-**Requirements:** Python 3.11+
+**Requirements:** Python 3.11+, Node.js 18+
+
+### Web demo (recommended — single browser tab, no terminal noise)
 
 ```bash
 pip install -r requirements.txt
-export ANTHROPIC_API_KEY=your_key_here   # Windows: set ANTHROPIC_API_KEY=your_key_here
+cd frontend && npm install && npm run build && cd ..
+uvicorn server:app
+```
+
+Open `http://localhost:8000` in your browser and click **Next →** to step through all 7 Moments.
+
+### Terminal demo (original keystroke-driven walkthrough)
+
+```bash
+pip install -r requirements.txt
 python demo.py
 ```
 
-> **Note:** The demo uses a mock AI step — no network calls are made and no real API key is required to run. The `ANTHROPIC_API_KEY` variable is noted here for the production swap described in the AI Step section below.
+> **Note:** No `ANTHROPIC_API_KEY` is required to run either demo. The mock AI step is deterministic and makes no network calls. The key is only needed to swap in a real Claude classifier (see AI Step section).
 
 ## What It Does
 
@@ -38,8 +49,10 @@ reader.py       — Fetches messages from sources; raises SourceBlocked for deni
 ai_step.py      — Deterministic mock classifier (see AI Step section below)
 runner.py       — process_message: all five code checks
 screen.py       — render_screen: writes output/screen.html
-demo.py         — Keystroke-driven 7-moment walkthrough
+server.py       — FastAPI web demo server (DemoStateMachine, SSE, REST endpoints)
+demo.py         — Keystroke-driven 7-moment walkthrough (terminal)
 data/           — Block JSON files, history JSON files, dataset
+frontend/       — React 18 + Vite + TypeScript + Tailwind web UI
 output/         — screen.html (auto-refreshes every 3 seconds)
 ```
 
