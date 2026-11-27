@@ -22,7 +22,7 @@
       {"item": "android_access", "value": "confirmed"}
     ]
   },
-  "people_who_count": ["u-mgr", "u-lead", "u-dev"],
+  "people_who_count": ["u-mgr"],
   "visible_to": ["u-mgr"],
   "expires_on": "2027-01-01",
   "approved_by": "Dana Reyes",

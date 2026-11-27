@@ -17,7 +17,7 @@ def _load(path):
 
 
 def _pause(label: str) -> None:
-    input(f"\n[Press Enter to continue → {label}]")
+    input(f"\n[Press Enter to continue -> {label}]")
 
 
 def _print_header(n: int, title: str) -> None:
@@ -34,6 +34,9 @@ def _refresh(blocks_with_history):
 def main():
     print("\nHawk Demo — 7 Moments")
     print("Open output/screen.html in your browser. It auto-refreshes every 3s.")
+
+    # Reset screen to blank state before demo starts
+    _refresh([])
 
     # ── Moment 1: vague request rejected ──────────────────────────────────────
     _pause("Moment 1 — vague request rejected")
@@ -79,18 +82,18 @@ def main():
     _pause("Moment 3 — duplicate skipped")
     _print_header(3, "Duplicate skipped")
 
-    # m-007: u-dev claims iPhone confirmed for Dana (author passes people_who_count)
-    # m-008: same claim in different words — should produce no alert
+    # m-009: manager confirms iPhone — fires alert
+    # m-009b: same confirmation in different words — duplicate, no new alert
     messages = _load(DATA / "messages.json")
     msg_map = {m["id"]: m for m in messages}
 
-    r_first = process_message(block_v1, history, msg_map["m-007"], classify_fn=classify_message)
+    r_first = process_message(block_v1, history, msg_map["m-009"], classify_fn=classify_message)
     history = r_first["new_history"]
-    print(f"  First message (m-007): {len(r_first['alerts'])} alert(s) fired")
+    print(f"  First message (m-009): {len(r_first['alerts'])} alert(s) fired")
 
-    r_dup = process_message(block_v1, history, msg_map["m-008"], classify_fn=classify_message)
+    r_dup = process_message(block_v1, history, msg_map["m-009b"], classify_fn=classify_message)
     history = r_dup["new_history"]
-    print(f"  Second message (m-008, different words): {len(r_dup['alerts'])} alert(s) fired")
+    print(f"  Second message (m-009b, different words): {len(r_dup['alerts'])} alert(s) fired")
 
     _refresh([(block_v1, history)])
     print("  Moment 3: duplicate skipped — no alert fired for second message")

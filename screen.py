@@ -121,27 +121,135 @@ def render_screen(blocks_with_history: list[tuple[dict, list[dict]]]) -> str:
 <meta http-equiv="refresh" content="3">
 <title>Hawk &mdash; Status Screen</title>
 <style>
-body {{ font-family: sans-serif; margin: 2rem; background: #f5f5f5; }}
-h2 {{ border-bottom: 2px solid #333; padding-bottom: .25rem; }}
-.card {{ background: white; border-radius: 6px; padding: 1rem; margin: .75rem 0; box-shadow: 0 1px 3px rgba(0,0,0,.15); }}
-.card-stopped {{ opacity: .7; }}
-.card-in_review {{ border-left: 4px solid #f0a500; }}
-.card-header {{ font-weight: bold; font-size: 1.1rem; margin-bottom: .5rem; }}
-.goal {{ color: #555; margin-bottom: .5rem; }}
-.item {{ margin: .2rem 0; }}
-.item-label {{ font-weight: bold; }}
-.badge {{ padding: .15rem .4rem; border-radius: 3px; font-size: .8rem; margin-left: .5rem; }}
-.badge-live {{ background: #d4edda; color: #155724; }}
-.badge-stopped {{ background: #d1ecf1; color: #0c5460; }}
-.badge-in_review {{ background: #fff3cd; color: #856404; }}
-.blocked {{ color: #c00; font-weight: bold; margin: .3rem 0; }}
-blockquote {{ border-left: 3px solid #ccc; margin: .5rem 0; padding-left: .75rem; color: #444; font-style: italic; }}
-.last-checked {{ font-size: .85rem; color: #888; margin-top: .5rem; }}
+:root {{
+  --text-primary:   #111827;
+  --text-secondary: #6b7280;
+  --text-muted:     #9ca3af;
+  --surface:        #ffffff;
+  --surface-bg:     #f3f4f6;
+  --border:         rgba(0, 0, 0, 0.07);
+  --shadow-card:    0 0 0 1px rgba(0,0,0,.05), 0 1px 3px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.05);
+}}
+
+*, *::before, *::after {{ box-sizing: border-box; }}
+
+body {{
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  background: var(--surface-bg);
+  margin: 0;
+  padding: 2rem 1rem;
+}}
+
+.container {{ max-width: 640px; margin: 0 auto; }}
+
+h1 {{
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0 0 1.75rem;
+}}
+
+section {{ margin-bottom: 1.75rem; }}
+
+h2 {{
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 0 0 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}}
+
+.card {{
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 1rem 1.125rem;
+  margin: 0.5rem 0;
+  box-shadow: var(--shadow-card);
+}}
+
+.card-stopped {{ opacity: 0.6; }}
+.card-live    {{ border-left: 3px solid #22c55e; }}
+.card-in_review {{ border-left: 3px solid #f59e0b; }}
+
+.card-header {{
+  font-weight: 600;
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}}
+
+.goal {{
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  margin-bottom: 0.625rem;
+}}
+
+.item {{
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  margin: 0.15rem 0;
+}}
+
+.item-label {{ font-weight: 500; color: var(--text-primary); }}
+
+.badge {{
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}}
+
+.badge-live     {{ background: #dcfce7; color: #15803d; }}
+.badge-stopped  {{ background: #e0f2fe; color: #0369a1; }}
+.badge-in_review {{ background: #fef3c7; color: #b45309; }}
+
+.blocked {{
+  color: #dc2626;
+  font-weight: 600;
+  font-size: 0.875rem;
+  margin: 0.375rem 0;
+}}
+
+blockquote {{
+  border-left: 2px solid var(--border);
+  margin: 0.625rem 0 0;
+  padding-left: 0.75rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-style: italic;
+}}
+
+.last-checked {{
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 0.625rem;
+}}
+
+section > p {{
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin: 0.5rem 0;
+}}
+
 </style>
 </head>
 <body>
+<div class="container">
 <h1>Hawk &mdash; Mobile App Test Access</h1>
 {body}
+</div>
 </body>
 </html>
 """

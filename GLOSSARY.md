@@ -38,3 +38,6 @@ A notification to the manager triggered by a named change in `alert_on`. Never f
 
 ## Done
 The block state reached when `done_when` evaluates to true in code. Requires proof for every required item. Never decided by the AI.
+
+## Moment
+One of the seven scripted steps in the live demo, each illustrating a distinct Hawk behaviour. Moments are presenter-controlled and fire in sequence; they are not part of the production system.
