@@ -1,13 +1,16 @@
 """Keystroke-driven walkthrough of all 7 Hawk demo moments."""
 
-import json
+import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent / "src"))
 
-from block import lint
-from reader import SourceBlocked, fetch_messages
-from ai_step import classify_message
-from runner import process_message, process_message_safe
-from screen import render_screen
+import json
+
+from hawk.block import lint
+from hawk.reader import SourceBlocked, fetch_messages
+from hawk.ai_step import classify_message
+from hawk.runner import process_message, process_message_safe
+from hawk.screen import render_screen
 
 DATA = Path(__file__).parent / "data"
 

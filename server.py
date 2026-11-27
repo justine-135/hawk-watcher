@@ -1,5 +1,9 @@
 """FastAPI web demo server for Hawk — owns the demo state machine."""
 
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent / "src"))
+
 import asyncio
 import json
 from datetime import datetime, timezone
@@ -10,10 +14,10 @@ from fastapi import FastAPI
 from fastapi.responses import StreamingResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from block import lint, current_item_states
-from reader import fetch_messages
-from ai_step import mock_classify_message as classify_message
-from runner import process_message, process_message_safe
+from hawk.block import lint, current_item_states
+from hawk.reader import fetch_messages
+from hawk.ai_step import mock_classify_message as classify_message
+from hawk.runner import process_message, process_message_safe
 
 DATA = Path(__file__).parent / "data"
 

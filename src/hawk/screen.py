@@ -3,9 +3,9 @@
 from datetime import datetime, timezone
 from pathlib import Path
 
-from block import current_item_states
+from hawk.block import current_item_states
 
-_OUTPUT_DIR = Path(__file__).parent / "output"
+_OUTPUT_DIR = Path(__file__).parent.parent.parent / "output"
 
 
 def _is_overdue(last_checked: str | None, check_interval_minutes: int) -> bool:

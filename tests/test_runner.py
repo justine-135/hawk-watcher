@@ -1,8 +1,8 @@
 """Tests for process_message in runner.py."""
 
 import pytest
-from runner import process_message
-from reader import SourceBlocked
+from hawk.runner import process_message
+from hawk.reader import SourceBlocked
 
 
 BLOCK = {
@@ -91,7 +91,7 @@ def test_claimed_done_stored_as_claimed_not_done():
 
 
 def test_blocked_source_recorded():
-    from runner import process_message_safe
+    from hawk.runner import process_message_safe
 
     def blocked_source_fn(block):
         raise SourceBlocked("t-private")

@@ -13,4 +13,4 @@ if ! python -c "import fastapi" 2>/dev/null; then
 fi
 
 echo "Starting Hawk server at http://localhost:8000"
-uvicorn server:app --reload
+PYTHONPATH="$(pwd)/src" uvicorn server:app --reload

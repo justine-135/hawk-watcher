@@ -4,10 +4,10 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from block import evaluate_done_when, current_item_states
-from reader import SourceBlocked
+from hawk.block import evaluate_done_when, current_item_states
+from hawk.reader import SourceBlocked
 
-_HISTORY_DIR = Path(__file__).parent / "data"
+_HISTORY_DIR = Path(__file__).parent.parent.parent / "data"
 
 
 def _now() -> str:
@@ -39,7 +39,7 @@ def process_message(
     classify_fn defaults to ai_step.classify_message; injectable for tests.
     """
     if classify_fn is None:
-        from ai_step import classify_message
+        from hawk.ai_step import classify_message
         classify_fn = classify_message
 
     version = block.get("version", 1)

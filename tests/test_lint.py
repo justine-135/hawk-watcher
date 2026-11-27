@@ -1,7 +1,7 @@
 """Tests for lint(block) in block.py."""
 
 import pytest
-from block import lint
+from hawk.block import lint
 
 
 VALID_BLOCK = {

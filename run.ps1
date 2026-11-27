@@ -12,4 +12,5 @@ if (-not (python -c "import fastapi" 2>$null; $?)) {
 }
 
 Write-Host "Starting Hawk server at http://localhost:8000"
+$env:PYTHONPATH = "$root\src"
 uvicorn server:app --reload --app-dir "$root"

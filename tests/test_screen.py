@@ -1,6 +1,6 @@
 """Tests for render_screen in screen.py."""
 
-from screen import render_screen
+from hawk.screen import render_screen
 
 
 BLOCK_LIVE = {

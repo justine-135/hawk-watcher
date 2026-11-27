@@ -10,8 +10,8 @@ class SourceBlocked(Exception):
         super().__init__(f"Source blocked: {thread_id}")
 
 
-_MESSAGES_PATH = Path(__file__).parent / "data" / "messages.json"
-_THREADS_PATH = Path(__file__).parent / "data" / "threads.json"
+_MESSAGES_PATH = Path(__file__).parent.parent.parent / "data" / "messages.json"
+_THREADS_PATH = Path(__file__).parent.parent.parent / "data" / "threads.json"
 
 
 def _load_threads() -> dict[str, dict]:
