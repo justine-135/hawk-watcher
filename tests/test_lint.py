@@ -7,6 +7,7 @@ from hawk.block import lint
 VALID_BLOCK = {
     "id": "H-001",
     "version": 1,
+    "request": "Tell me when I can test both of our mobile apps",
     "goal": "Tell me when I can test both of our mobile apps",
     "sources": ["t-builds", "t-general"],
     "items": {
@@ -73,6 +74,20 @@ def test_missing_people_who_count():
     result = lint(block)
     assert result["ok"] is False
     assert any("people_who_count" in e for e in result["errors"])
+
+
+def test_missing_request():
+    block = {k: v for k, v in VALID_BLOCK.items() if k != "request"}
+    result = lint(block)
+    assert result["ok"] is False
+    assert any("request" in e for e in result["errors"])
+
+
+def test_blank_request():
+    block = {**VALID_BLOCK, "request": "   "}
+    result = lint(block)
+    assert result["ok"] is False
+    assert any("request" in e for e in result["errors"])
 
 
 def test_returns_all_errors():

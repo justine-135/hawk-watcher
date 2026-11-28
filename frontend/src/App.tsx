@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { DemoState, BlockState } from './types'
 import { HawkCard } from './components/HawkCard'
-import { EvidencePanel } from './components/EvidencePanel'
+import { ChatSidebar } from './components/ChatSidebar'
 import { LintErrors } from './components/LintErrors'
 
 const COLUMNS = [
@@ -21,6 +21,8 @@ const EMPTY_STATE: DemoState = {
   moment_summary: 'Press Next → to begin.',
   blocks: [],
   evidence_messages: [],
+  evidence_message_ids: [],
+  all_messages: [],
   lint_errors: [],
   done: false,
 }
@@ -67,23 +69,13 @@ export default function App() {
     }
   }, [])
 
-  const proofQuotes = state.blocks.flatMap(b =>
-    Object.values(b.items).map(i => i.proof_quote).filter(Boolean)
-  )
-
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="h-screen flex flex-col overflow-hidden">
       {/* top bar */}
       <header className="border-b border-gray-800 px-6 py-4 flex items-center justify-between">
         <div>
           <h1 className="text-lg font-bold tracking-tight">Hawk</h1>
           <p className="text-xs text-gray-500">Mobile App Test Access Watcher</p>
-        </div>
-        <div className="text-right">
-          <p className="text-sm font-semibold text-gray-200">
-            {state.moment > 0 ? `Moment ${state.moment}: ${state.moment_title}` : 'Ready'}
-          </p>
-          <p className="text-xs text-gray-400 max-w-sm">{state.moment_summary}</p>
         </div>
       </header>
 
@@ -118,12 +110,14 @@ export default function App() {
           })}
         </div>
 
-        {/* right: evidence panel */}
-        {state.evidence_messages.length > 0 && (
-          <div className="w-80 border-l border-gray-800 p-5 overflow-auto space-y-4 shrink-0">
-            <EvidencePanel messages={state.evidence_messages} proofQuotes={proofQuotes} />
-          </div>
-        )}
+        {/* right: permanent chat sidebar */}
+        <ChatSidebar
+          moment={state.moment}
+          moment_title={state.moment_title}
+          moment_summary={state.moment_summary}
+          messages={state.all_messages}
+          evidenceIds={state.evidence_message_ids}
+        />
       </div>
 
       {/* bottom controls */}
