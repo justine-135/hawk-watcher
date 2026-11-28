@@ -8,7 +8,8 @@ import json
 import os
 
 from dotenv import load_dotenv
-load_dotenv()
+load_dotenv(".env.local", override=True)
+load_dotenv(".env")
 
 _SENTINEL = {"item": None, "value": None, "quote": None}
 
