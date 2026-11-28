@@ -9,6 +9,7 @@ export interface BlockState {
   id: string
   version: number
   status: string
+  column: string
   goal: string
   items: Record<string, ItemState>
   last_checked: string | null

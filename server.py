@@ -92,13 +92,23 @@ def _last_checked_info(block: dict, history: list[dict]) -> tuple:
         return last_checked, False
 
 
+def _column(status: str, blocked_sources: list[str]) -> str:
+    if status == "stopped":
+        return "stopped"
+    if status in ("draft", "in_review") or blocked_sources:
+        return "needs_attention"
+    return "watching"
+
+
 def _shape_block(block: dict, history: list[dict], status_override: str | None = None) -> dict:
     last_checked, overdue = _last_checked_info(block, history)
     blocked_sources = [obs["source"] for obs in history if obs.get("event") == "blocked"]
+    status = status_override or block.get("status", "")
     return {
         "id": block.get("id"),
         "version": block.get("version"),
-        "status": status_override or block.get("status"),
+        "status": status,
+        "column": _column(status, blocked_sources),
         "goal": block.get("goal", ""),
         "items": _item_states_detail(block, history),
         "last_checked": last_checked,

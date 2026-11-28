@@ -6,13 +6,13 @@ import { EvidencePanel } from './components/EvidencePanel'
 import { LintErrors } from './components/LintErrors'
 
 const COLUMNS = [
-  { key: 'needs_attention', label: 'Needs Attention', statuses: ['draft', 'blocked'] },
-  { key: 'watching', label: 'Watching', statuses: ['live', 'in_review'] },
-  { key: 'stopped', label: 'Stopped', statuses: ['stopped'] },
+  { key: 'needs_attention', label: 'Needs Attention' },
+  { key: 'watching', label: 'Watching' },
+  { key: 'stopped', label: 'Stopped' },
 ]
 
-function blocksForColumn(blocks: BlockState[], statuses: string[]): BlockState[] {
-  return blocks.filter(b => statuses.includes(b.status) || (statuses.includes('blocked') && b.blocked_sources.length > 0 && b.status !== 'stopped'))
+function blocksForColumn(blocks: BlockState[], key: string): BlockState[] {
+  return blocks.filter(b => b.column === key)
 }
 
 const EMPTY_STATE: DemoState = {
@@ -92,7 +92,7 @@ export default function App() {
         {/* left: 3-column board */}
         <div className="flex-1 flex gap-4 p-6 overflow-auto">
           {COLUMNS.map(col => {
-            const colBlocks = blocksForColumn(state.blocks, col.statuses)
+            const colBlocks = blocksForColumn(state.blocks, col.key)
             return (
               <div key={col.key} className="flex-1 min-w-0 space-y-3">
                 <div className="flex items-center gap-2 pb-1 border-b border-gray-800">
