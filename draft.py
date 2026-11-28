@@ -51,7 +51,9 @@ def _call_claude(context: str, request: str) -> dict:
         system=SYSTEM_PROMPT,
         messages=[{"role": "user", "content": context}],
     )
-    text = message.content[0].text.strip()
+    block_content = message.content[0]
+    assert block_content.type == "text"
+    text = block_content.text.strip()
     return json.loads(text)
 
 

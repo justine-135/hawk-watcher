@@ -7,19 +7,38 @@
   "items": {
     "iphone_access": {
       "label": "iPhone access",
-      "allowed_values": ["unknown", "submitted", "link_only", "confirmed", "claimed_done", "unclear"]
+      "allowed_values": [
+        "unknown",
+        "submitted",
+        "link_only",
+        "confirmed",
+        "claimed_done",
+        "unclear"
+      ]
     },
     "android_access": {
       "label": "Android access",
-      "allowed_values": ["unknown", "submitted", "link_only", "confirmed", "claimed_done", "unclear"]
+      "allowed_values": [
+        "unknown",
+        "submitted",
+        "link_only",
+        "confirmed",
+        "claimed_done",
+        "unclear"
+      ]
     }
   },
-  "not_counted": ["submitted for review", "submitted", "in review", "pending review"],
+  "not_counted": [
+    "submitted for review",
+    "submitted",
+    "in review",
+    "pending review"
+  ],
   "done_when": {
     "operator": "AND",
     "conditions": [
-      {"item": "iphone_access", "value": "confirmed"},
-      {"item": "android_access", "value": "confirmed"}
+      { "item": "iphone_access", "value": "confirmed" },
+      { "item": "android_access", "value": "confirmed" }
     ]
   },
   "people_who_count": ["u-mgr"],

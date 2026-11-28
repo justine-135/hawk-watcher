@@ -1,5 +1,11 @@
 [
   {
+    "event": "blocked",
+    "source": "t-private",
+    "block_version": 1,
+    "checked_at": "2026-11-28T05:29:25.239309Z"
+  },
+  {
     "event": "observation",
     "block_version": 1,
     "message_id": "m-009",
@@ -7,16 +13,22 @@
     "value": "confirmed",
     "quote": "I am in on iPhone",
     "author_id": "u-mgr",
-    "checked_at": "2026-11-28T03:38:38.719261Z"
+    "checked_at": "2026-11-28T05:29:26.746441Z"
+  },
+  {
+    "event": "no_match",
+    "message_id": "m-009b",
+    "block_version": 1,
+    "checked_at": "2026-11-28T05:29:26.747073Z"
   },
   {
     "event": "observation",
     "block_version": 1,
-    "message_id": "m-010",
-    "item": "android_access",
-    "value": "confirmed",
-    "quote": "Android is also confirmed",
-    "author_id": "u-mgr",
-    "checked_at": "2026-11-28T03:38:38.720220Z"
+    "message_id": "m-005",
+    "item": "iphone_access",
+    "value": "claimed_done",
+    "quote": "Both apps are done and ready. iOS and Android are good to go!",
+    "author_id": "u-dev",
+    "checked_at": "2026-11-28T05:29:28.938410Z"
   }
 ]

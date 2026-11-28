@@ -4,7 +4,10 @@
 The complete saved rules for one watched promise. Contains the goal, sources, items, done condition, alert rules, and schedule. The block and its history together *are* the watcher. Each run is disposable; the block persists.
 
 ## Promise
-A commitment made in chat that a manager wants Hawk to watch (e.g. "the app will be ready Thursday"). One promise = one block.
+A commitment made by a manager that Hawk is asked to watch (e.g. "the app will be ready Thursday"). One promise = one block.
+
+## Request
+The manager's exact words, as entered by the coordinator when creating a block. Never edited. Stored in the block as `request`. The AI uses it to draft the block's goal, sources, items, and done condition.
 
 ## Item
 One trackable thing within a block. Has a name, a fixed list of allowed values, and a proof rule per value. Example: `iphone_access` with values `unknown | submitted | link_only | confirmed`.
