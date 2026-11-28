@@ -33,6 +33,21 @@ _PEOPLE: dict[str, dict] = {p["id"]: p for p in _load_json(DATA / "people.json")
 _BLOCK_V1_TEMPLATE: dict = _load_json(DATA / "H-001-v1.json")
 _BLOCK_V2_TEMPLATE: dict = _load_json(DATA / "H-001-v2.json")
 
+_ALL_MESSAGES: list[dict] = sorted(
+    (
+        {
+            "id": m["id"],
+            "thread_id": m.get("thread_id", ""),
+            "author_id": m.get("author_id", ""),
+            "author_name": _PEOPLE.get(m.get("author_id", ""), {}).get("name", m.get("author_id", "")),
+            "timestamp": m.get("timestamp", ""),
+            "text": m.get("text", ""),
+        }
+        for m in _MESSAGES.values()
+    ),
+    key=lambda m: m["timestamp"],
+)
+
 
 # ── SSE subscriber registry ────────────────────────────────────────────────────
 
@@ -299,6 +314,8 @@ class DemoStateMachine:
             "moment_summary": self.moment_summary,
             "blocks": blocks,
             "evidence_messages": _shape_evidence(self.evidence_message_ids),
+            "evidence_message_ids": list(self.evidence_message_ids),
+            "all_messages": _ALL_MESSAGES,
             "lint_errors": self.lint_errors,
             "done": self.done,
         }

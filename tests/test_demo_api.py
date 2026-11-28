@@ -139,3 +139,38 @@ def test_restart_resets_state():
     assert state["moment"] == 0
     assert state["blocks"] == []
     assert state["done"] is False
+
+
+# ── all_messages field ────────────────────────────────────────────────────────
+
+def test_all_messages_present_on_initial_state():
+    _reset()
+    state = _state()
+    assert "all_messages" in state
+    assert len(state["all_messages"]) == 12
+
+
+def test_all_messages_sorted_chronologically():
+    _reset()
+    state = _state()
+    timestamps = [m["timestamp"] for m in state["all_messages"]]
+    assert timestamps == sorted(timestamps)
+
+
+def test_all_messages_present_after_next_and_restart():
+    _reset()
+    _next()
+    state = _next()
+    assert len(state["all_messages"]) == 12
+    state = _reset()
+    assert len(state["all_messages"]) == 12
+
+
+def test_evidence_message_ids_subset_of_all_messages():
+    _reset()
+    for _ in range(3):  # advance to M3 which sets evidence_message_ids
+        _next()
+    state = _state()
+    all_ids = {m["id"] for m in state["all_messages"]}
+    for eid in state["evidence_message_ids"]:
+        assert eid in all_ids
