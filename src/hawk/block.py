@@ -7,6 +7,11 @@ from typing import Any
 def lint(block: dict) -> dict:
     errors = []
 
+    if "request" not in block:
+        errors.append("missing field: request")
+    elif not str(block["request"]).strip():
+        errors.append("request must not be blank")
+
     if "goal" not in block:
         errors.append("missing field: goal")
     elif not str(block["goal"]).strip():
