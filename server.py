@@ -16,7 +16,7 @@ from fastapi.staticfiles import StaticFiles
 
 from hawk.block import lint, current_item_states
 from hawk.reader import fetch_messages
-from hawk.ai_step import mock_classify_message as classify_message
+from hawk.ai_step import classify_message
 from hawk.runner import process_message, process_message_safe
 
 DATA = Path(__file__).parent / "data"

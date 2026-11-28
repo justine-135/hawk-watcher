@@ -5,9 +5,9 @@
     "message_id": "m-009",
     "item": "iphone_access",
     "value": "confirmed",
-    "quote": "I am in on iPhone",
+    "quote": "I am in on iPhone \u2014 just tested it and it works great!",
     "author_id": "u-mgr",
-    "checked_at": "2026-11-28T05:54:17.795925Z"
+    "checked_at": "2026-11-28T06:27:02.906310Z"
   },
   {
     "event": "observation",
@@ -15,8 +15,8 @@
     "message_id": "m-010",
     "item": "android_access",
     "value": "confirmed",
-    "quote": "Android is also confirmed",
+    "quote": "Android is also confirmed \u2014 I can access and test the Android app now.",
     "author_id": "u-mgr",
-    "checked_at": "2026-11-28T05:54:17.796728Z"
+    "checked_at": "2026-11-28T06:27:03.735595Z"
   }
 ]

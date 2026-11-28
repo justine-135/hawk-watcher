@@ -8,3 +8,4 @@ frontend/dist/
 frontend/*.tsbuildinfo
 output/
 .scratch/hawk/issues/
+docs/how-the-demo-works.md
