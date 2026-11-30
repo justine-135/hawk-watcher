@@ -1,5 +1,12 @@
 """FastAPI web demo server for Hawk — owns the demo state machine."""
 
+from src.hawk.runner import process_message, process_message_safe
+from src.hawk.reader import fetch_messages
+from src.hawk.block import current_item_states, lint
+from src.hawk.ai_step import classify_message
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse, StreamingResponse
+from fastapi import FastAPI
 import asyncio
 import json
 import sys
@@ -10,14 +17,6 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))
 
-from fastapi import FastAPI
-from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
-from fastapi.staticfiles import StaticFiles
-
-from src.hawk.ai_step import classify_message
-from src.hawk.block import current_item_states, lint
-from src.hawk.reader import fetch_messages
-from src.hawk.runner import process_message, process_message_safe
 
 DATA = Path(__file__).parent / "data"
 
@@ -394,142 +393,6 @@ async def stream() -> StreamingResponse:
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
-
-
-# ── /fixture — static multi-block showcase (no step-through) ──────────────────
-
-_FIXTURE_BLOCKS_WITH_HISTORY: list[tuple[dict, list[dict]]] = [
-    # 1. Needs Attention — blocked source
-    (
-        {
-            "id": "H-002", "version": 1, "status": "live",
-            "goal": "Alert me when the staging deploy pipeline is green",
-            "items": {
-                "build_status": {"label": "Build status", "allowed_values": ["unknown", "passing", "failing"]},
-                "deploy_status": {"label": "Deploy status", "allowed_values": ["unknown", "pending", "done"]},
-                "smoke_tests": {"label": "Smoke tests", "allowed_values": ["unknown", "passing", "failing"]},
-                "rollback_ready": {"label": "Rollback ready", "allowed_values": ["unknown", "confirmed"]},
-            },
-            "check_interval_minutes": 30,
-        },
-        [{"event": "blocked", "source": "t-ci-private", "block_version": 1}],
-    ),
-    # 2. Needs Attention — awaiting approval (in_review)
-    (
-        {
-            "id": "H-003", "version": 2, "status": "in_review",
-            "goal": "Notify me when the design handoff doc is signed off",
-            "items": {
-                "figma_link": {"label": "Figma link shared", "allowed_values": ["unknown", "shared", "confirmed"]},
-                "pm_sign_off": {"label": "PM sign-off", "allowed_values": ["unknown", "pending", "confirmed"]},
-                "eng_review": {"label": "Eng review done", "allowed_values": ["unknown", "confirmed"]},
-                "assets_exported": {"label": "Assets exported", "allowed_values": ["unknown", "confirmed"]},
-            },
-            "check_interval_minutes": 60,
-        },
-        [],
-    ),
-    # 3. Needs Attention — claimed done but no proof
-    (
-        {
-            "id": "H-004", "version": 1, "status": "live",
-            "goal": "Tell me when the security audit report is published",
-            "items": {
-                "report_link": {"label": "Report link", "allowed_values": ["unknown", "claimed_done", "confirmed"]},
-                "findings_reviewed": {"label": "Findings reviewed", "allowed_values": ["unknown", "confirmed"]},
-                "sign_off": {"label": "CISO sign-off", "allowed_values": ["unknown", "confirmed"]},
-            },
-            "check_interval_minutes": 120,
-        },
-        [
-            {
-                "event": "observation", "block_version": 1, "item": "report_link",
-                "value": "claimed_done", "quote": "I already sent it last week",
-                "author_id": "u-dev", "message_id": "m-fixture-1",
-                "checked_at": "2026-11-29T14:00:00Z",
-            }
-        ],
-    ),
-    # 4. Watching — healthy, items partially known
-    (
-        {
-            "id": "H-005", "version": 1, "status": "live",
-            "goal": "Track when the new API keys are rotated in prod",
-            "items": {
-                "staging_rotated": {"label": "Staging rotated", "allowed_values": ["unknown", "done"]},
-                "prod_rotated": {"label": "Prod rotated", "allowed_values": ["unknown", "done"]},
-                "secrets_manager_updated": {"label": "Secrets manager updated", "allowed_values": ["unknown", "done"]},
-                "old_keys_revoked": {"label": "Old keys revoked", "allowed_values": ["unknown", "done"]},
-            },
-            "check_interval_minutes": 60,
-        },
-        [
-            {
-                "event": "observation", "block_version": 1, "item": "staging_rotated",
-                "value": "done", "quote": "Staging keys rotated ✓",
-                "author_id": "u-lead", "message_id": "m-fixture-2",
-                "checked_at": "2026-11-30T08:00:00Z",
-            }
-        ],
-    ),
-    # 5. Watching — no history yet, freshly created
-    (
-        {
-            "id": "H-006", "version": 1, "status": "live",
-            "goal": "Let me know when QA signs off on the checkout flow",
-            "items": {
-                "qa_sign_off": {"label": "QA sign-off", "allowed_values": ["unknown", "in_progress", "confirmed"]},
-                "regression_pass": {"label": "Regression pass", "allowed_values": ["unknown", "confirmed"]},
-                "perf_check": {"label": "Perf check", "allowed_values": ["unknown", "confirmed"]},
-                "accessibility_check": {"label": "Accessibility check", "allowed_values": ["unknown", "confirmed"]},
-            },
-            "check_interval_minutes": 60,
-        },
-        [],
-    ),
-    # 6. Stopped — all conditions met
-    (
-        {
-            "id": "H-001", "version": 1, "status": "stopped",
-            "goal": "Tell me when I can test both of our mobile apps",
-            "items": {
-                "iphone_access": {"label": "iPhone access", "allowed_values": ["unknown", "confirmed"]},
-                "android_access": {"label": "Android access", "allowed_values": ["unknown", "confirmed"]},
-                "test_account_ready": {"label": "Test account ready", "allowed_values": ["unknown", "confirmed"]},
-            },
-            "check_interval_minutes": 60,
-        },
-        [
-            {
-                "event": "observation", "block_version": 1, "item": "iphone_access",
-                "value": "confirmed", "quote": "TestFlight invite sent — you're in",
-                "author_id": "u-mgr", "message_id": "m-009",
-                "checked_at": "2026-11-28T10:00:00Z",
-            },
-            {
-                "event": "observation", "block_version": 1, "item": "android_access",
-                "value": "confirmed", "quote": "Firebase link is live, go ahead",
-                "author_id": "u-mgr", "message_id": "m-010",
-                "checked_at": "2026-11-28T10:05:00Z",
-            },
-            {
-                "event": "observation", "block_version": 1, "item": "test_account_ready",
-                "value": "confirmed", "quote": "Shared test creds in 1Password vault",
-                "author_id": "u-lead", "message_id": "m-fixture-3",
-                "checked_at": "2026-11-28T10:10:00Z",
-            },
-        ],
-    ),
-]
-
-
-@app.get("/fixture", response_class=HTMLResponse)
-async def fixture_showcase() -> HTMLResponse:
-    from src.hawk.screen import render_screen
-    html = render_screen(_FIXTURE_BLOCKS_WITH_HISTORY)
-    # Remove the auto-refresh meta tag — this is a static showcase
-    html = html.replace('<meta http-equiv="refresh" content="3">\n', "")
-    return HTMLResponse(html)
 
 
 # ── production static file serving ────────────────────────────────────────────
