@@ -1,11 +1,5 @@
 [
   {
-    "event": "blocked",
-    "source": "t-private",
-    "block_version": 1,
-    "checked_at": "2026-11-30T10:48:53.260601Z"
-  },
-  {
     "event": "observation",
     "block_version": 1,
     "message_id": "m-009",
@@ -13,16 +7,16 @@
     "value": "confirmed",
     "quote": "I am in on iPhone \u2014 just tested it and it works great!",
     "author_id": "u-mgr",
-    "checked_at": "2026-11-30T10:48:55.478594Z"
+    "checked_at": "2026-11-30T11:42:48.527763Z"
   },
   {
     "event": "observation",
     "block_version": 1,
-    "message_id": "m-009b",
-    "item": "iphone_access",
+    "message_id": "m-010",
+    "item": "android_access",
     "value": "confirmed",
-    "quote": "Confirmed \u2014 iPhone is working for me",
+    "quote": "Android is also confirmed \u2014 I can access and test the Android app now",
     "author_id": "u-mgr",
-    "checked_at": "2026-11-30T10:48:59.945075Z"
+    "checked_at": "2026-11-30T11:42:49.205824Z"
   }
 ]

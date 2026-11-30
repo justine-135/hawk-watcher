@@ -190,6 +190,9 @@ class DemoStateMachine:
         self._draft_block = None
         self._v1_status_override = None
 
+        for f in DATA.glob("*-history.json"):
+            f.write_text("[]", encoding="utf-8")
+
     def advance(self) -> None:
         if self.moment >= 7:
             return
@@ -237,6 +240,7 @@ class DemoStateMachine:
 
     def _moment_3(self) -> None:
         self.moment_title = "Duplicate skipped"
+        self._history_v1 = []
         r1 = process_message(self._block_v1, self._history_v1, _MESSAGES["m-009"],
                              classify_fn=classify_message)
         self._history_v1 = r1["new_history"]
