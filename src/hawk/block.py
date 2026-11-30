@@ -1,8 +1,5 @@
 """Block dataclass, lint check, done_when evaluator, and shared history helpers."""
 
-from dataclasses import dataclass, field
-from typing import Any
-
 
 def lint(block: dict) -> dict:
     errors = []

@@ -83,7 +83,7 @@ def _claude_classify(message: dict, block: dict) -> dict:
             "value": parsed.get("value"),
             "quote": parsed.get("quote"),
         }
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         print(f"[ai_step] classify failed: {exc}")
         return _SENTINEL
 

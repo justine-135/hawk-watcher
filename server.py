@@ -1,35 +1,37 @@
 """FastAPI web demo server for Hawk — owns the demo state machine."""
 
-import sys
-from pathlib import Path
-sys.path.insert(0, str(Path(__file__).parent / "src"))
-
 import asyncio
 import json
-from datetime import datetime, timezone
+import sys
+from collections.abc import AsyncGenerator
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import AsyncGenerator
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).parent / "src"))
 
 from fastapi import FastAPI
-from fastapi.responses import StreamingResponse, FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from hawk.block import lint, current_item_states
-from hawk.reader import fetch_messages
-from hawk.ai_step import classify_message
-from hawk.runner import process_message, process_message_safe
+from src.hawk.ai_step import classify_message
+from src.hawk.block import current_item_states, lint
+from src.hawk.reader import fetch_messages
+from src.hawk.runner import process_message, process_message_safe
 
 DATA = Path(__file__).parent / "data"
 
 
 # ── static data loaded once ────────────────────────────────────────────────────
 
-def _load_json(path: Path):
+def _load_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-_MESSAGES: dict[str, dict] = {m["id"]: m for m in _load_json(DATA / "messages.json")}
-_PEOPLE: dict[str, dict] = {p["id"]: p for p in _load_json(DATA / "people.json")}
+_MESSAGES: dict[str, dict] = {
+    m["id"]: m for m in _load_json(DATA / "messages.json")}
+_PEOPLE: dict[str, dict] = {
+    p["id"]: p for p in _load_json(DATA / "people.json")}
 _BLOCK_V1_TEMPLATE: dict = _load_json(DATA / "H-001-v1.json")
 _BLOCK_V2_TEMPLATE: dict = _load_json(DATA / "H-001-v2.json")
 
@@ -100,10 +102,10 @@ def _last_checked_info(block: dict, history: list[dict]) -> tuple:
         return None, False
     interval = block.get("check_interval_minutes", 60)
     try:
-        dt = datetime.fromisoformat(last_checked.replace("Z", "+00:00"))
-        diff_minutes = (datetime.now(timezone.utc) - dt).total_seconds() / 60
+        dt = datetime.fromisoformat(last_checked)
+        diff_minutes = (datetime.now(UTC) - dt).total_seconds() / 60
         return last_checked, diff_minutes > interval
-    except Exception:
+    except ValueError:
         return last_checked, False
 
 
@@ -117,7 +119,8 @@ def _column(status: str, blocked_sources: list[str]) -> str:
 
 def _shape_block(block: dict, history: list[dict], status_override: str | None = None) -> dict:
     last_checked, overdue = _last_checked_info(block, history)
-    blocked_sources = [obs["source"] for obs in history if obs.get("event") == "blocked"]
+    blocked_sources = [obs["source"]
+                       for obs in history if obs.get("event") == "blocked"]
     status = status_override or block.get("status", "")
     return {
         "id": block.get("id"),
@@ -153,25 +156,39 @@ def _shape_evidence(msg_ids: list[str]) -> list[dict]:
 # ── demo state machine ─────────────────────────────────────────────────────────
 
 class DemoStateMachine:
-    def __init__(self):
+    def __init__(self) -> None:
+        self.moment: int = 0
+        self.moment_title: str = ""
+        self.moment_summary: str = ""
+        self.lint_errors: list[str] = []
+        self.done: bool = False
+        self.evidence_message_ids: list[str] = []
+        self._block_v1: dict = {}
+        self._block_v2: dict = {}
+        self._history_v1: list[dict] = []
+        self._history_v2: list[dict] = []
+        self._display_v1_history: list[dict] = []
+        self._show_v2: bool = False
+        self._draft_block: dict | None = None
+        self._v1_status_override: str | None = None
         self.reset()
 
     def reset(self) -> None:
         self.moment = 0
         self.moment_title = "Before demo"
         self.moment_summary = "Press Next → to begin."
-        self.lint_errors: list[str] = []
+        self.lint_errors = []
         self.done = False
-        self.evidence_message_ids: list[str] = []
+        self.evidence_message_ids = []
 
         self._block_v1 = dict(_BLOCK_V1_TEMPLATE)
         self._block_v2 = dict(_BLOCK_V2_TEMPLATE)
-        self._history_v1: list[dict] = []
-        self._history_v2: list[dict] = []
-        self._display_v1_history: list[dict] = []
+        self._history_v1 = []
+        self._history_v2 = []
+        self._display_v1_history = []
         self._show_v2 = False
-        self._draft_block: dict | None = None
-        self._v1_status_override: str | None = None
+        self._draft_block = None
+        self._v1_status_override = None
 
     def advance(self) -> None:
         if self.moment >= 7:
@@ -212,7 +229,8 @@ class DemoStateMachine:
     def _moment_2(self) -> None:
         self.moment_title = "Blocked source"
         block_private = {**self._block_v1, "sources": ["t-private"]}
-        result = process_message_safe(block_private, self._history_v1, fetch_messages)
+        result = process_message_safe(
+            block_private, self._history_v1, fetch_messages)
         self._history_v1 = result["new_history"]
         self._display_v1_history = self._history_v1
         self.moment_summary = "BLOCKED: t-private cannot be read by this watcher."
@@ -220,10 +238,10 @@ class DemoStateMachine:
     def _moment_3(self) -> None:
         self.moment_title = "Duplicate skipped"
         r1 = process_message(self._block_v1, self._history_v1, _MESSAGES["m-009"],
-                              classify_fn=classify_message)
+                             classify_fn=classify_message)
         self._history_v1 = r1["new_history"]
         r2 = process_message(self._block_v1, self._history_v1, _MESSAGES["m-009b"],
-                              classify_fn=classify_message)
+                             classify_fn=classify_message)
         self._history_v1 = r2["new_history"]
         self._display_v1_history = self._history_v1
         self.evidence_message_ids = ["m-009", "m-009b"]
@@ -238,7 +256,7 @@ class DemoStateMachine:
         extended_block = {**self._block_v1,
                           "people_who_count": list(self._block_v1.get("people_who_count", [])) + ["u-dev", "u-lead"]}
         r = process_message(extended_block, self._history_v1, _MESSAGES["m-005"],
-                             classify_fn=classify_message)
+                            classify_fn=classify_message)
         self._history_v1 = r["new_history"]
         self._display_v1_history = self._history_v1
         self.evidence_message_ids = ["m-005"]
@@ -329,12 +347,12 @@ app = FastAPI(title="Hawk Demo Server")
 
 
 @app.get("/state")
-async def get_state():
+async def get_state() -> dict:
     return _machine.get_state()
 
 
 @app.post("/next")
-async def next_moment():
+async def next_moment() -> dict:
     _machine.advance()
     state = _machine.get_state()
     _broadcast(state)
@@ -342,7 +360,7 @@ async def next_moment():
 
 
 @app.post("/restart")
-async def restart():
+async def restart() -> dict:
     _machine.reset()
     state = _machine.get_state()
     _broadcast(state)
@@ -350,7 +368,7 @@ async def restart():
 
 
 @app.get("/stream")
-async def stream():
+async def stream() -> StreamingResponse:
     q: asyncio.Queue = asyncio.Queue(maxsize=10)
     _subscribers.append(q)
 
@@ -361,7 +379,7 @@ async def stream():
                 try:
                     state = await asyncio.wait_for(q.get(), timeout=15.0)
                     yield f"data: {json.dumps(state)}\n\n"
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     yield ": keepalive\n\n"
         finally:
             if q in _subscribers:
@@ -381,6 +399,8 @@ _DIST = Path(__file__).parent / "frontend" / "dist"
 if _DIST.exists():
     app.mount("/assets", StaticFiles(directory=_DIST / "assets"), name="assets")
 
+    _index = _DIST / "index.html"
+
     @app.get("/{full_path:path}")
-    async def serve_spa(_full_path: str = ""):
-        return FileResponse(_DIST / "index.html")
+    async def serve_spa(_full_path: str = "") -> FileResponse:
+        return FileResponse(_index)

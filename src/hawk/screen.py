@@ -3,7 +3,7 @@
 from datetime import datetime, timezone
 from pathlib import Path
 
-from hawk.block import current_item_states
+from src.hawk.block import current_item_states
 
 _OUTPUT_DIR = Path(__file__).parent.parent.parent / "output"
 
@@ -16,7 +16,7 @@ def _is_overdue(last_checked: str | None, check_interval_minutes: int) -> bool:
         now = datetime.now(timezone.utc)
         elapsed = (now - checked_at).total_seconds() / 60
         return elapsed > check_interval_minutes
-    except Exception:
+    except ValueError:
         return False
 
 
