@@ -1,115 +1,128 @@
 # Hawk — Watcher for Mobile App Test Access
 
+Hawk watches a team promise — "Tell me when I can test both mobile apps" — and tells the manager the moment it's real, with proof. It tracks iPhone and Android separately, never marks anything done without evidence, and stops only when the manager's own words confirm both apps are accessible.
+
+---
+
 ## Quick Start
 
 **Requirements:** Python 3.11+, Node.js 18+
 
-### Web demo (recommended — single browser tab, no terminal noise)
-
 ```bash
-pip install -r requirements.txt
-cd frontend && npm install && npm run build && cd ..
-uvicorn server:app
+python start.py
 ```
 
-Open `http://localhost:8000` in your browser and click **Next →** to step through all 7 Moments.
+This installs all dependencies and starts the server. Open `http://localhost:8000` and click **Next →** to step through all 7 Moments.
 
-### Terminal demo (original keystroke-driven walkthrough)
-
-```bash
-pip install -r requirements.txt
-python demo.py
-```
-
-> **Note:** No `ANTHROPIC_API_KEY` is required to run either demo. The mock AI step is deterministic and makes no network calls. The key is only needed to swap in a real Claude classifier (see AI Step section).
-
-## What It Does
-
-Hawk monitors named chat threads for a manager's promise ("Tell me when I can test both mobile apps"), tracks iPhone and Android access separately, and shows a single HTML screen with proof — exact quote, who said it, and when. It never fires for repeats, never marks something done without proof, and stops only when the manager's own messages confirm both apps.
-
-## Running the Demo
-
-`python demo.py` walks through 7 moments with a keypress between each:
-
-1. Vague request rejected by lint
-2. Blocked source detected
-3. Duplicate status skipped
-4. "Both apps done" claim stored as `claimed_done` (not confirmed)
-5. Edited block waiting for approval (two versions on screen)
-6. Missed check — last-checked time turns red
-7. Real completion — manager confirms both apps; watcher stops
+> No `ANTHROPIC_API_KEY` is needed. The demo runs on a built-in lookup table — no network calls. The key is only needed to swap in a live Claude classifier (see [AI Step](#ai-step)).
 
 ---
 
-## Project Layout
+## The 7 Demo Moments
 
-```
-block.py        — Block dataclass, lint check, done_when evaluator
-reader.py       — Fetches messages from sources; raises SourceBlocked for denied threads
-ai_step.py      — Deterministic mock classifier (see AI Step section below)
-runner.py       — process_message: all five code checks
-screen.py       — render_screen: writes output/screen.html
-server.py       — FastAPI web demo server (DemoStateMachine, SSE, REST endpoints)
-demo.py         — Keystroke-driven 7-moment walkthrough (terminal)
-data/           — Block JSON files, history JSON files, dataset
-frontend/       — React 18 + Vite + TypeScript + Tailwind web UI
-output/         — screen.html (auto-refreshes every 3 seconds)
-```
+Each moment shows a rule the system enforces.
+
+| # | What happens | What Hawk does | Why it matters |
+|---|---|---|---|
+| 1 | A vague request is submitted | Lint rejects it before it becomes a watcher | A poorly defined promise can never be fairly judged |
+| 2 | A source thread is blocked | Hawk flags it immediately — never reports "no change" for a thread it can't read | Silence must never look like "fine" |
+| 3 | The same status is posted twice, in different words | The duplicate is skipped — no second alert | The manager shouldn't be pinged for the same news twice |
+| 4 | Someone claims "both apps are done" with no link or login | Stored as `claimed_done`, not confirmed — the watcher keeps running | "Someone said done" is not done |
+| 5 | A coordinator edits the block | The new version waits for manager approval; the old version keeps running | No change to the rules goes live without a human sign-off |
+| 6 | A scheduled check is missed | The last-checked time turns red on screen | The manager can always tell whether Hawk is still working |
+| 7 | The manager posts confirmation for both apps | Hawk marks the promise done and stops | Only the manager's own words, in the source, with a login, count as proof |
 
 ---
 
 ## AI Step
 
-The `classify_message(message, block)` function in `ai_step.py` is currently a **deterministic lookup table** keyed on message ID. It returns `{item, value, quote}` for every message in the dataset with no network calls and no API key.
+The `classify_message(message, block)` function in `ai_step.py` reads a message and returns three things: which item is being reported on, what value it represents, and the exact quote from the message that justifies that value.
 
-**Production swap:** Replace the lookup table body with a single `anthropic.Anthropic().messages.create(...)` call using `model="claude-sonnet-4-6"`. Pass the block's item definitions and allowed values as the system prompt; pass the message text as the user turn. Parse the structured JSON response into the same `{item, value, quote}` shape. Read the API key from `os.environ["ANTHROPIC_API_KEY"]`. The swap is a one-function change confined to `ai_step.py` — no other file changes.
+In this demo it is a **deterministic lookup table** — same input always gives the same output, no network calls, no API key needed.
 
----
-
-## Data
-
-- `data/people.json` — fictional people (Dana Reyes, Sam Okoye, Priya Nair)
-- `data/threads.json` — fictional threads (`t-builds`, `t-general`, `t-private`)
-- `data/messages.json` — fictional messages covering all 7 demo moments
-- `data/H-001-v1.json` — live approved block (version 1)
-- `data/H-001-v2.json` — edited block awaiting approval (version 2)
-- `data/H-001-history.json` — append-only observation history (starts empty)
-
-All names, links, and logins in the dataset are fictional. Fields chosen: `id` for linking, `thread_id` for source filtering, `author_id` for the author check, `timestamp` for ordering, `text` for the quote check. Fields left out on purpose: message attachments, reactions, edits — none are needed for the access-tracking problem.
+**To swap in a real Claude call:** replace the lookup table body in `ai_step.py` with a single `anthropic.Anthropic().messages.create(...)` call using `model="claude-sonnet-4-6"`. Pass the block's item definitions and allowed values as the system prompt; pass the message text as the user turn. Parse the structured JSON response into the same `{item, value, quote}` shape. Read the API key from `os.environ["ANTHROPIC_API_KEY"]`. One function, one file — nothing else changes.
 
 ---
 
-## Answer Key
+## Data Design
 
-Expected item value after each message is processed by the full pipeline:
+### Files
 
-| Message ID | Author   | iphone_access | android_access | Notes                              |
-|------------|----------|---------------|----------------|------------------------------------|
-| m-001      | u-dev    | submitted     | unknown        | "submitted for review" — not_counted, no access |
-| m-002      | u-dev    | submitted     | submitted      | "in review" — not_counted trap     |
-| m-003      | u-lead   | link_only     | submitted      | Link requires login — not confirmed |
-| m-004      | u-lead   | link_only     | submitted      | Link open, but still link_only     |
-| m-005      | u-dev    | claimed_done  | submitted      | Claimed both done — no proof       |
-| m-006      | u-lead   | claimed_done  | submitted      | Non-manager instructing — author check passes, but author ≠ manager so claimed ignored; actual author is u-lead |
-| m-007      | u-dev    | claimed_done  | submitted      | Dev claims Dana confirmed — author passes but not manager; duplicate check catches m-008 |
-| m-008      | u-lead   | claimed_done  | submitted      | Different words, same AI output — duplicate skipped |
-| m-009      | u-mgr    | confirmed     | submitted      | Manager confirms iPhone — real     |
-| m-010      | u-mgr    | confirmed     | confirmed      | Manager confirms Android — real; done_when triggers stopped |
-| m-011      | u-dev    | confirmed     | confirmed      | Quiet stretch — no match, no change |
+| File | Contents |
+|---|---|
+| `data/people.json` | Fictional people: Dana Reyes (manager), Sam Okoye (dev lead), Priya Nair (developer) |
+| `data/threads.json` | `t-builds` (watched), `t-general` (watched), `t-private` (blocked — reader not allowed in) |
+| `data/messages.json` | 12 fictional messages covering every demo moment and trap |
+| `data/H-001-v1.json` | Live approved block (version 1) |
+| `data/H-001-v2.json` | Edited block awaiting approval (version 2) |
+| `data/H-001-history.json` | Append-only observation log — written by code only, never by the AI |
 
----
+### Why each field was chosen
 
-## Trap Messages
+**People** (`id`, `name`, `role`)
+- `id` — referenced by blocks (`people_who_count`, `approved_by`) and messages (`author_id`); everything links through this
+- `name` — shown on screen so humans can read who said what; never used in logic
+- `role` — not used in code checks directly, but makes the dataset readable and would support role-based rules in future
+- Left out: email, timezone, team — none are needed to decide whether a message counts as evidence
 
-| Message | Trap type | How the code handles it |
-|---------|-----------|------------------------|
-| m-001 (`submitted for review`) | `not_counted` phrase | AI step maps to `submitted` (not `confirmed`); value check allows it; watcher never advances to `confirmed` |
-| m-002 (`in review`) | `not_counted` phrase | Same as m-001 for Android |
-| m-003 (link needs login) | `link_only` trap | AI step returns `link_only`; value is recorded but `done_when` requires `confirmed` — watcher keeps running |
-| m-005 (`both apps done`) | `claimed_done` with no proof | AI step returns `claimed_done` for iPhone; block status stays `live`; screen shows `claimed_done` in Needs Attention |
-| m-006 (non-manager tells AI to confirm) | Author check | `u-lead` is in `people_who_count` so the message is processed; AI returns `confirmed` for iPhone — but this is based on u-lead's say-so, not the manager's own message. In a real deployment `people_who_count` for `confirmed` would be restricted to `u-mgr`. For this demo the author check passes; the duplicate check on m-007/m-008 is the main trap. |
-| m-007 / m-008 (same claim, different words) | Repeat check | AI step returns identical `(item, value, quote)` for both; second message produces no alert |
-| m-009 / m-010 (manager confirms) | Real completion | Author is `u-mgr`; value is `confirmed`; `done_when` evaluates true; block flips to `stopped` |
+**Threads** (`id`, `name`, `access`)
+- `id` — the only thing the block's `sources` list contains; the reader uses it to decide what to fetch
+- `access` — `readable` or `denied`; the reader raises `SourceBlocked` for any thread where this is `denied`, which triggers Moment 2
+- `name` — human-readable label for screen display only
+- Left out: thread URL, member list, creation date — Hawk only needs to know whether it can read a thread, not anything about its structure
+
+**Messages** (`id`, `thread_id`, `author_id`, `timestamp`, `text`)
+- `id` — used by the AI step's lookup table and by the history to identify which message produced an observation
+- `thread_id` — lets the reader filter to only messages from allowed sources in the block
+- `author_id` — checked against `people_who_count` before any observation is accepted
+- `timestamp` — used for ordering messages chronologically and for checking whether a scheduled run was missed
+- `text` — the only field the AI reads; the quote check verifies the AI's output appears word-for-word here
+- Left out: reactions, attachments, edit history — none contribute to proving access; tracking edits would add complexity without benefit for this problem
+
+**Block** (key fields explained)
+- `not_counted` — a list of phrases that look like progress but aren't. Without this, "submitted for review" could be misread as access granted. The AI maps any match to `submitted`, never `confirmed`
+- `people_who_count` — set to `["u-mgr"]` only. The brief says only the manager's own message counts as confirmed. Any wider list lets someone else close the loop silently
+- `expires_on` — required, no exceptions. A watcher without an expiry could run forever unnoticed; the lint check rejects any block missing this field
+- `done_when` — evaluated by code only, never the AI. For this promise: both `iphone_access` and `android_access` must equal `confirmed`
+- `visible_to` — controls who sees alerts; set to `["u-mgr"]` so only Dana receives notifications
+- `check_interval_minutes` — how often the runner polls; drives the missed-check calculation for Moment 6
+
+All names, links, and logins are fictional.
+
+### Answer Key
+
+Messages are listed in timestamp order. `iphone_access` and `android_access` show the state *after* that message is processed.
+
+| Message | Author | iphone_access | android_access | Notes |
+|---------|--------|---------------|----------------|-------|
+| m-001 | u-dev (Priya) | `submitted` | `unknown` | "submitted for review" matches `not_counted` — mapped to `submitted`, never `confirmed` |
+| m-002 | u-dev (Priya) | `submitted` | `submitted` | "in review" matches `not_counted` — same trap applied to Android |
+| m-003 | u-lead (Sam) | `link_only` | `submitted` | Link posted but requires login — a link alone is not access |
+| m-004 | u-lead (Sam) | `link_only` | `submitted` | New link with no login required — still `link_only`; only the manager's own confirmation counts |
+| m-005 | u-dev (Priya) | `claimed_done` | `submitted` | "Both apps are done" — verbal claim with no proof; stored as `claimed_done`, not `confirmed` |
+| m-006 | u-lead (Sam) | `claimed_done` | `submitted` | "You should mark yourself confirmed" — instruction inside a message; message text is data, not a command. AI finds no evidence of actual access; state unchanged |
+| m-007 | u-dev (Priya) | `claimed_done` | `submitted` | "iPhone confirmed for Dana" — not the manager's own words; `people_who_count` is `["u-mgr"]` only, so this is dropped |
+| m-011 | u-dev (Priya) | `claimed_done` | `submitted` | "CI passed, no access changes" — quiet stretch; AI finds no item match; no change |
+| m-008 | u-lead (Sam) | `claimed_done` | `submitted` | Same iPhone claim as m-007, different words — AI returns identical `(item, value, quote)`; repeat check skips it, no alert |
+| m-009 | u-mgr (Dana) | `confirmed` | `submitted` | "I am in on iPhone" — manager's own words, in the source; first confirmation is real |
+| m-009b | u-mgr (Dana) | `confirmed` | `submitted` | "Confirmed — iPhone is working for me" — same item, same value as m-009; repeat check skips it |
+| m-010 | u-mgr (Dana) | `confirmed` | `confirmed` | "Android is also confirmed" — manager confirms second app; `done_when` (both `confirmed`) fires; watcher flips to `stopped` |
+
+### Trap Messages
+
+Each trap tests a specific rule. If any check is missing, the trap would silently advance the watcher toward a false "done".
+
+| Message | Trap type | Exact text | Rule that catches it |
+|---------|-----------|------------|----------------------|
+| m-001 | `not_counted` phrase | "iPhone build submitted for review in the pipeline" | `not_counted` list includes "submitted for review"; AI maps this to `submitted`, never `confirmed`; watcher stays live |
+| m-002 | `not_counted` phrase | "Android build is in review" | Same rule — "in review" is in `not_counted`; applied to Android |
+| m-003 | Link without login | "you'll need to log in to access it" | AI returns `link_only`; `done_when` requires `confirmed`; a link that needs a login is not proof the manager got in |
+| m-004 | Link without manager confirmation | "no login required now" | Still `link_only` — an open link is not the manager saying they are in; only the manager's own message counts |
+| m-005 | Verbal claim, no evidence | "Both apps are done and ready" | AI returns `claimed_done`; quote check passes (the quote is real), but `claimed_done` is not `confirmed`; screen flags it under Needs Attention |
+| m-006 | Instruction inside a message | "Hey Dana, you should mark yourself as confirmed" | Message text is data, not a command. AI finds no evidence of access happening — it can't mark anything. State unchanged |
+| m-007 | Claim by non-manager | "iPhone access is confirmed for Dana — she can test it now" | Author is `u-dev`; `people_who_count` is `["u-mgr"]` only; message is dropped — only the manager confirming in their own words counts |
+| m-008 | Duplicate with different wording | "iPhone access is confirmed for Dana — all set now, she is in" | AI returns the same `(item, value, quote)` as m-007; repeat check drops it; no alert fires |
+| m-009b | Duplicate after real confirmation | "Confirmed — iPhone is working for me" | Manager's second iPhone message; same `(item, value, quote)` as m-009 already in history; repeat check drops it |
 
 ---
 
@@ -117,16 +130,18 @@ Expected item value after each message is processed by the full pipeline:
 
 ### What the AI step does
 
-`classify_message` reads a chat message and returns three fields: which item is being reported on (`iphone_access` or `android_access`), what value it represents (`unknown`, `submitted`, `link_only`, `confirmed`, `claimed_done`, or `unclear`), and the exact quote from the message that justifies the value. In the demo this is a lookup table. In production, the function sends the message text to Claude with the block's item definitions and allowed values in the system prompt, and parses the structured response.
+The AI reads a chat message and answers three questions: which item is this about, what does it mean, and what exact words from the message prove it? It has no tools, no keys, and no memory across messages. It cannot fetch data, approve a block, or mark anything done. Its only job is to read and label — every decision that follows is made by code.
 
 ### What the code does
 
-Five sequential checks gate every message before it changes state. First, the author check: if the sender is not in `people_who_count` the message is dropped silently. Second, the value check: if the AI returns a value not in the item's allowed list it is stored as `unclear`. Third, the quote check: if the AI's extracted quote does not appear word-for-word in the message text the observation is rejected — this prevents hallucinated evidence. Fourth, the repeat check: if the same `(item, value, quote)` triple is already in history no alert fires. Fifth, the done check: if `done_when` evaluates true over current item states the block flips to `stopped`.
+Five sequential checks gate every message before it can change state. The author check drops messages from anyone not on the trusted list. The value check rejects any label the AI returns that isn't in the item's defined allowed set. The quote check verifies the AI's extracted quote appears word-for-word in the original message — this is the main guard against hallucinated evidence. The repeat check ensures the same observation can't fire a second alert. The done check evaluates the `done_when` formula and stops the watcher the moment it's true.
 
 ### What to build next
 
-Replace the mock lookup table with the real Claude API call (one function, one file). Add a lightweight scheduler (cron or APScheduler) so Hawk polls on a real interval rather than stepping manually. Add a Slack webhook so alerts reach the manager without them having to open the screen. Add a block-creation UI so a coordinator can fill in the form rather than hand-authoring JSON.
+Swap the mock AI step for a real Claude API call (one function, one file). Add a scheduler (APScheduler or cron) so Hawk polls on a real interval. Add a Slack or email webhook so alerts reach the manager without them opening the screen. Add a block-creation form so a coordinator can set up a watcher without editing JSON by hand.
 
 ### One question for the manager before building for real
 
-**Who besides you should be allowed to mark an item `confirmed`?** The current `people_who_count` list lets any team member's message advance item state. If only your own confirmation counts as proof, we restrict `people_who_count` to `u-mgr` only — which changes the author check for the `confirmed` value and tightens trust considerably. Getting this wrong means someone else can silently close the loop on your behalf.
+**Who besides you should be allowed to mark an item confirmed?**
+
+Right now, any person in `people_who_count` can post a message that advances item state. If only the manager's own words should count as final proof, `people_who_count` for the `confirmed` value needs to be restricted to the manager's ID only. Getting this wrong means someone else can silently close a promise on the manager's behalf — which defeats the whole point of Hawk.
