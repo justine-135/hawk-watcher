@@ -64,16 +64,19 @@ def _claude_classify(message: dict, block: dict) -> dict:
     text = message.get("text", "")
     try:
         response = client.messages.create(
-            model="claude-haiku-4-5-20251001",
+            model="claude-haiku-4-5",
             max_tokens=256,
             system=_build_system_prompt(block),
             messages=[{"role": "user", "content": text}],
         )
-        raw = response.content[0].text.strip()
+        import re
+        text_block = next((b for b in response.content if b.type == "text"), None)
+        if text_block is None:
+            return _SENTINEL
+        raw = text_block.text.strip()
         if raw.startswith("```"):
-            raw = raw.split("```")[1]
-            if raw.startswith("json"):
-                raw = raw[4:]
+            m = re.search(r"```(?:json)?\s*([\s\S]*?)```", raw)
+            raw = m.group(1).strip() if m else re.sub(r"^```\w*\s*", "", raw)
         parsed = json.loads(raw.strip())
         return {
             "item": parsed.get("item"),
