@@ -407,6 +407,8 @@ _FIXTURE_BLOCKS_WITH_HISTORY: list[tuple[dict, list[dict]]] = [
             "items": {
                 "build_status": {"label": "Build status", "allowed_values": ["unknown", "passing", "failing"]},
                 "deploy_status": {"label": "Deploy status", "allowed_values": ["unknown", "pending", "done"]},
+                "smoke_tests": {"label": "Smoke tests", "allowed_values": ["unknown", "passing", "failing"]},
+                "rollback_ready": {"label": "Rollback ready", "allowed_values": ["unknown", "confirmed"]},
             },
             "check_interval_minutes": 30,
         },
@@ -420,6 +422,8 @@ _FIXTURE_BLOCKS_WITH_HISTORY: list[tuple[dict, list[dict]]] = [
             "items": {
                 "figma_link": {"label": "Figma link shared", "allowed_values": ["unknown", "shared", "confirmed"]},
                 "pm_sign_off": {"label": "PM sign-off", "allowed_values": ["unknown", "pending", "confirmed"]},
+                "eng_review": {"label": "Eng review done", "allowed_values": ["unknown", "confirmed"]},
+                "assets_exported": {"label": "Assets exported", "allowed_values": ["unknown", "confirmed"]},
             },
             "check_interval_minutes": 60,
         },
@@ -432,6 +436,8 @@ _FIXTURE_BLOCKS_WITH_HISTORY: list[tuple[dict, list[dict]]] = [
             "goal": "Tell me when the security audit report is published",
             "items": {
                 "report_link": {"label": "Report link", "allowed_values": ["unknown", "claimed_done", "confirmed"]},
+                "findings_reviewed": {"label": "Findings reviewed", "allowed_values": ["unknown", "confirmed"]},
+                "sign_off": {"label": "CISO sign-off", "allowed_values": ["unknown", "confirmed"]},
             },
             "check_interval_minutes": 120,
         },
@@ -452,6 +458,8 @@ _FIXTURE_BLOCKS_WITH_HISTORY: list[tuple[dict, list[dict]]] = [
             "items": {
                 "staging_rotated": {"label": "Staging rotated", "allowed_values": ["unknown", "done"]},
                 "prod_rotated": {"label": "Prod rotated", "allowed_values": ["unknown", "done"]},
+                "secrets_manager_updated": {"label": "Secrets manager updated", "allowed_values": ["unknown", "done"]},
+                "old_keys_revoked": {"label": "Old keys revoked", "allowed_values": ["unknown", "done"]},
             },
             "check_interval_minutes": 60,
         },
@@ -472,12 +480,14 @@ _FIXTURE_BLOCKS_WITH_HISTORY: list[tuple[dict, list[dict]]] = [
             "items": {
                 "qa_sign_off": {"label": "QA sign-off", "allowed_values": ["unknown", "in_progress", "confirmed"]},
                 "regression_pass": {"label": "Regression pass", "allowed_values": ["unknown", "confirmed"]},
+                "perf_check": {"label": "Perf check", "allowed_values": ["unknown", "confirmed"]},
+                "accessibility_check": {"label": "Accessibility check", "allowed_values": ["unknown", "confirmed"]},
             },
             "check_interval_minutes": 60,
         },
         [],
     ),
-    # 6. Stopped — both conditions met
+    # 6. Stopped — all conditions met
     (
         {
             "id": "H-001", "version": 1, "status": "stopped",
@@ -485,6 +495,7 @@ _FIXTURE_BLOCKS_WITH_HISTORY: list[tuple[dict, list[dict]]] = [
             "items": {
                 "iphone_access": {"label": "iPhone access", "allowed_values": ["unknown", "confirmed"]},
                 "android_access": {"label": "Android access", "allowed_values": ["unknown", "confirmed"]},
+                "test_account_ready": {"label": "Test account ready", "allowed_values": ["unknown", "confirmed"]},
             },
             "check_interval_minutes": 60,
         },
@@ -500,6 +511,12 @@ _FIXTURE_BLOCKS_WITH_HISTORY: list[tuple[dict, list[dict]]] = [
                 "value": "confirmed", "quote": "Firebase link is live, go ahead",
                 "author_id": "u-mgr", "message_id": "m-010",
                 "checked_at": "2026-11-28T10:05:00Z",
+            },
+            {
+                "event": "observation", "block_version": 1, "item": "test_account_ready",
+                "value": "confirmed", "quote": "Shared test creds in 1Password vault",
+                "author_id": "u-lead", "message_id": "m-fixture-3",
+                "checked_at": "2026-11-28T10:10:00Z",
             },
         ],
     ),
