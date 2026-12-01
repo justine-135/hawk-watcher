@@ -118,8 +118,10 @@ def _column(status: str, blocked_sources: list[str]) -> str:
 
 def _shape_block(block: dict, history: list[dict], status_override: str | None = None) -> dict:
     last_checked, overdue = _last_checked_info(block, history)
+    block_sources = block.get("sources", [])
     blocked_sources = [obs["source"]
-                       for obs in history if obs.get("event") == "blocked"]
+                       for obs in history
+                       if obs.get("event") == "blocked" and obs.get("source") in block_sources]
     status = status_override or block.get("status", "")
     return {
         "id": block.get("id"),
@@ -170,6 +172,7 @@ class DemoStateMachine:
         self._show_v2: bool = False
         self._draft_block: dict | None = None
         self._v1_status_override: str | None = None
+        self._display_v1_block: dict | None = None
         self.reset()
 
     def reset(self) -> None:
@@ -188,6 +191,7 @@ class DemoStateMachine:
         self._show_v2 = False
         self._draft_block = None
         self._v1_status_override = None
+        self._display_v1_block = None
 
         for f in DATA.glob("*-history.json"):
             f.write_text("[]", encoding="utf-8")
@@ -200,6 +204,7 @@ class DemoStateMachine:
         self.evidence_message_ids = []
         self._draft_block = None
         self._v1_status_override = None
+        self._display_v1_block = None
 
         dispatch = {
             1: self._moment_1,
@@ -235,6 +240,7 @@ class DemoStateMachine:
             block_private, self._history_v1, fetch_messages)
         self._history_v1 = result["new_history"]
         self._display_v1_history = self._history_v1
+        self._display_v1_block = block_private
         self.moment_summary = "BLOCKED: t-private cannot be read by this watcher."
 
     def _moment_3(self) -> None:
@@ -287,7 +293,7 @@ class DemoStateMachine:
 
     def _moment_7(self) -> None:
         self.moment_title = "Real completion"
-        history_final: list[dict] = list(self._history_v1)
+        history_final: list[dict] = []
         r_iphone = process_message(self._block_v1, history_final, _MESSAGES["m-009"],
                                    classify_fn=classify_message)
         history_final = r_iphone["new_history"]
@@ -320,7 +326,7 @@ class DemoStateMachine:
             })
         elif self.moment >= 2:
             blocks.append(_shape_block(
-                self._block_v1,
+                self._display_v1_block or self._block_v1,
                 self._display_v1_history,
                 status_override=self._v1_status_override,
             ))
