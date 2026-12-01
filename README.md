@@ -55,7 +55,7 @@ In this demo it is a **deterministic lookup table** — same input always gives 
 | `data/messages.json` | 12 fictional messages covering every demo moment and trap |
 | `data/H-001-v1.json` | Live approved block (version 1) |
 | `data/H-001-v2.json` | Edited block awaiting approval (version 2) |
-| `data/H-001-history.json` | Append-only observation log — written by code only, never by the AI |
+| `data/H-001-history.json` | Observation log — reset to `[]` by the server on each demo restart; written by code only, never by the AI |
 
 ### Why each field was chosen
 
@@ -139,6 +139,8 @@ Five sequential checks gate every message before it can change state. The author
 ### What to build next
 
 Swap the mock AI step for a real Claude API call (one function, one file). Add a scheduler (APScheduler or cron) so Hawk polls on a real interval. Add a Slack or email webhook so alerts reach the manager without them opening the screen. Add a block-creation form so a coordinator can set up a watcher without editing JSON by hand.
+
+**To restart the demo:** hit the **Reset** button (or POST `/reset`). The server wipes all in-memory state and rewrites every `*-history.json` file in `data/` to `[]`, so the next **Next →** click starts from Moment 1 clean.
 
 ### One question for the manager before building for real
 

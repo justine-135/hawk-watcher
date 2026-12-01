@@ -62,10 +62,13 @@ The build covers: a linted block stored as JSON, a mock AI step (deterministic l
   5. Done check: evaluate `block.done_when` over current item states; set block status to `stopped` if true.
 - **`done_when` format**: structured JSON evaluated by code, e.g.:
   ```json
-  {"operator": "AND", "conditions": [
-    {"item": "iphone_access", "value": "confirmed"},
-    {"item": "android_access", "value": "confirmed"}
-  ]}
+  {
+    "operator": "AND",
+    "conditions": [
+      { "item": "iphone_access", "value": "confirmed" },
+      { "item": "android_access", "value": "confirmed" }
+    ]
+  }
   ```
 - **Allowed values for both items**: `unknown | submitted | link_only | confirmed | claimed_done | unclear`
 - **`not_counted`**: `["submitted for review", "submitted", "in review", "pending review"]` — messages containing these phrases must not advance an item to `confirmed`.
