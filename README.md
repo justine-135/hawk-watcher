@@ -14,7 +14,7 @@ python start.py
 
 This installs all dependencies and starts the server. Open `http://localhost:8000` and click **Next →** to step through all 7 Moments.
 
-> No `ANTHROPIC_API_KEY` is needed. The demo runs on a built-in lookup table, no network calls. The key is only needed to swap in a live Claude classifier (see [AI Step](#ai-step)).
+> The demo uses a live Claude classifier via `ANTHROPIC_API_KEY`. If the key is not set, it falls back to a built-in lookup table with no network calls (see [AI Step](#ai-step)).
 
 ---
 
@@ -22,9 +22,7 @@ This installs all dependencies and starts the server. Open `http://localhost:800
 
 The `classify_message(message, block)` function in `ai_step.py` reads a message and returns three things: which item is being reported on, what value it represents, and the exact quote from the message that justifies that value.
 
-In this demo it is a **deterministic lookup table**, same input always gives the same output, no network calls, no API key needed.
-
-**To swap in a real Claude call:** replace the lookup table body in `ai_step.py` with a single `anthropic.Anthropic().messages.create(...)` call using `model="claude-sonnet-4-6"`. Pass the block's item definitions and allowed values as the system prompt; pass the message text as the user turn. Parse the structured JSON response into the same `{item, value, quote}` shape. Read the API key from `os.environ["ANTHROPIC_API_KEY"]`. One function, one file, nothing else changes.
+**Live Claude call is already implemented.** Set `ANTHROPIC_API_KEY` and it activates automatically — the classifier uses `claude-haiku-4-5`. No code changes needed.
 
 ---
 
