@@ -239,7 +239,6 @@ class DemoStateMachine:
 
     def _moment_3(self) -> None:
         self.moment_title = "Duplicate skipped"
-        self._history_v1 = []
         r1 = process_message(self._block_v1, self._history_v1, _MESSAGES["m-009"],
                              classify_fn=classify_message)
         self._history_v1 = r1["new_history"]
@@ -288,7 +287,7 @@ class DemoStateMachine:
 
     def _moment_7(self) -> None:
         self.moment_title = "Real completion"
-        history_final: list[dict] = []
+        history_final: list[dict] = list(self._history_v1)
         r_iphone = process_message(self._block_v1, history_final, _MESSAGES["m-009"],
                                    classify_fn=classify_message)
         history_final = r_iphone["new_history"]
