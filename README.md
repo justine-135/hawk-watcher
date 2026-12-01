@@ -132,4 +132,4 @@ Add a scheduler (APScheduler or cron) so Hawk polls on a real interval. Add a Sl
 
 **Should anyone other than you be able to say "done"?**
 
-Right now only the manager's words count as proof. But in a real team you might want the dev lead to post updates too. The risk: if you let others post updates, you have to make sure they can't accidentally — or deliberately — close a promise that only the manager should close.
+Right now only the manager's words count as proof. But in a real team you might want the dev lead to post updates too. The risk: if you let others post updates, you have to make sure they can't accidentally, or deliberately close a promise that only the manager should close.
