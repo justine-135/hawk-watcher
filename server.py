@@ -108,10 +108,15 @@ def _last_checked_info(block: dict, history: list[dict]) -> tuple:
         return last_checked, False
 
 
-def _column(status: str, blocked_sources: list[str]) -> str:
+_NEEDS_ATTENTION_VALUES = {"claimed_done", "link_only", "unclear"}
+
+
+def _column(status: str, blocked_sources: list[str], item_values: list[str]) -> str:
     if status == "stopped":
         return "stopped"
     if status in ("draft", "in_review") or blocked_sources:
+        return "needs_attention"
+    if any(v in _NEEDS_ATTENTION_VALUES for v in item_values):
         return "needs_attention"
     return "watching"
 
@@ -123,13 +128,15 @@ def _shape_block(block: dict, history: list[dict], status_override: str | None =
                        for obs in history
                        if obs.get("event") == "blocked" and obs.get("source") in block_sources]
     status = status_override or block.get("status", "")
+    items = _item_states_detail(block, history)
+    item_values = [detail["value"] for detail in items.values()]
     return {
         "id": block.get("id"),
         "version": block.get("version"),
         "status": status,
-        "column": _column(status, blocked_sources),
+        "column": _column(status, blocked_sources, item_values),
         "goal": block.get("goal", ""),
-        "items": _item_states_detail(block, history),
+        "items": items,
         "last_checked": last_checked,
         "last_checked_overdue": overdue,
         "blocked_sources": blocked_sources,
